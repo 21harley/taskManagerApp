@@ -2,7 +2,31 @@
 
 App Android (Expo SDK 58 + TypeScript) para gestionar tareas, eventos, dinero y tiempo de uso, funcionando sin internet y con los datos cifrados. El plan completo está en [plandetrabajo.md](plandetrabajo.md).
 
-## Requisitos
+## Descargar el APK
+
+| Versión | Descarga |
+|---|---|
+| 0.1.0 (preview) | [Página de la build en Expo](https://expo.dev/accounts/harleys-team-21/projects/gestor-tiempo/builds/b83b60ff-cab9-43d4-8c51-1730f5a6c107) |
+| Todas las builds | [expo.dev › harleys-team-21 › gestor-tiempo › Builds](https://expo.dev/accounts/harleys-team-21/projects/gestor-tiempo/builds) |
+
+**Instalar en Android:**
+1. Abre el enlace en el teléfono y pulsa **Install** (o escanea el QR de la página desde el PC).
+2. Descarga el `.apk` y ábrelo. Si Android lo pide, permite **instalar apps de origen desconocido** para el navegador.
+3. Al abrir la app por primera vez, acepta las notificaciones. Los demás permisos (alarmas exactas, calendario, datos de uso, ahorro de batería) están en **Ajustes** (icono ⚙ en Hoy).
+
+Este APK es independiente: no necesita el servidor de desarrollo ni el PC.
+
+**Publicar una versión nueva** (en la nube de EAS, sin problemas de rutas en Windows):
+
+```bash
+npx eas-cli@latest build -p android --profile preview
+```
+
+Al terminar, añade el enlace de la nueva build a la tabla de arriba.
+
+## Desarrollo
+
+### Requisitos
 
 - Node 20+ y JDK 17
 - Android SDK (Android Studio) y un teléfono con depuración USB o un emulador
@@ -10,7 +34,7 @@ App Android (Expo SDK 58 + TypeScript) para gestionar tareas, eventos, dinero y 
 
 > **Windows:** pon el proyecto en una ruta corta y sin espacios (p. ej. `C:\dev\gestor-tiempo`). Si no, la compilación nativa falla con `Filename longer than 260 characters`.
 
-## Arrancar
+### Arrancar
 
 ```bash
 npm install
@@ -23,7 +47,7 @@ APK instalable sin servidor: `npm run build:apk` (EAS, perfil `preview`) o, en l
 
 > Si `npx expo install` falla con "Cannot find module ... npm-cli.js", es por los espacios en la ruta de la carpeta. Instala con `npm install paquete@version`, usando la versión de `node_modules/expo/bundledNativeModules.json`.
 
-## Estructura
+### Estructura
 
 ```
 index.ts                   entrada: define la tarea en segundo plano y carga expo-router

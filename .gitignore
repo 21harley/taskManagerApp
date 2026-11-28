@@ -39,3 +39,12 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# salidas de compilación de módulos locales
+modules/**/android/build/
+modules/**/android/.cxx/
+modules/**/android/.gradle/
+
+# APKs/AAB generados
+*.apk
+*.aab
