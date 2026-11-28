@@ -6,7 +6,7 @@ App Android (Expo SDK 58 + TypeScript) para gestionar tareas, eventos, dinero y 
 
 | Versión | Descarga |
 |---|---|
-| 0.1.0 (preview) | [Página de la build en Expo](https://expo.dev/accounts/harleys-team-21/projects/gestor-tiempo/builds/b83b60ff-cab9-43d4-8c51-1730f5a6c107) |
+| 0.1.0 (preview) | [⬇ Descargar APK](https://expo.dev/artifacts/eas/MV-U4pF4-A_60J4aCC4tq5QkawQL2NVZvQ-FuIcuuFs.apk) · [página de la build](https://expo.dev/accounts/harleys-team-21/projects/gestor-tiempo/builds/b83b60ff-cab9-43d4-8c51-1730f5a6c107) |
 | Todas las builds | [expo.dev › harleys-team-21 › gestor-tiempo › Builds](https://expo.dev/accounts/harleys-team-21/projects/gestor-tiempo/builds) |
 
 **Instalar en Android:**
