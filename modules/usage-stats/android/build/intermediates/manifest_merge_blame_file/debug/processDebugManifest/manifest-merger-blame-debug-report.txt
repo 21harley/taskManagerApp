@@ -1,0 +1,32 @@
+1<?xml version="1.0" encoding="utf-8"?>
+2<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+3    xmlns:tools="http://schemas.android.com/tools"
+4    package="expo.modules.usagestats" >
+5
+6    <uses-sdk android:minSdkVersion="24" />
+6-->INJECTED
+6-->INJECTED
+7    <!-- Permiso especial: el usuario lo concede en Ajustes > Acceso a datos de uso -->
+8    <uses-permission
+8-->C:\Users\John\Desktop\proyectos mobiles\gestor de tiempo\modules\usage-stats\android\src\main\AndroidManifest.xml:4:3-6:43
+9        android:name="android.permission.PACKAGE_USAGE_STATS"
+9-->C:\Users\John\Desktop\proyectos mobiles\gestor de tiempo\modules\usage-stats\android\src\main\AndroidManifest.xml:5:5-58
+10        tools:ignore="ProtectedPermissions" />
+10-->C:\Users\John\Desktop\proyectos mobiles\gestor de tiempo\modules\usage-stats\android\src\main\AndroidManifest.xml:6:5-40
+11
+12    <!-- Visibilidad de apps con icono en el lanzador (Android 11+) para mostrar sus nombres -->
+13    <queries>
+13-->C:\Users\John\Desktop\proyectos mobiles\gestor de tiempo\modules\usage-stats\android\src\main\AndroidManifest.xml:9:3-14:13
+14        <intent>
+14-->C:\Users\John\Desktop\proyectos mobiles\gestor de tiempo\modules\usage-stats\android\src\main\AndroidManifest.xml:10:5-13:14
+15            <action android:name="android.intent.action.MAIN" />
+15-->C:\Users\John\Desktop\proyectos mobiles\gestor de tiempo\modules\usage-stats\android\src\main\AndroidManifest.xml:11:7-59
+15-->C:\Users\John\Desktop\proyectos mobiles\gestor de tiempo\modules\usage-stats\android\src\main\AndroidManifest.xml:11:15-56
+16
+17            <category android:name="android.intent.category.LAUNCHER" />
+17-->C:\Users\John\Desktop\proyectos mobiles\gestor de tiempo\modules\usage-stats\android\src\main\AndroidManifest.xml:12:7-67
+17-->C:\Users\John\Desktop\proyectos mobiles\gestor de tiempo\modules\usage-stats\android\src\main\AndroidManifest.xml:12:17-64
+18        </intent>
+19    </queries>
+20
+21</manifest>

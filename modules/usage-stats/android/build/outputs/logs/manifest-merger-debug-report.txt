@@ -1,0 +1,36 @@
+-- Merging decision tree log ---
+manifest
+ADDED from C:\Users\John\Desktop\proyectos mobiles\gestor de tiempo\modules\usage-stats\android\src\main\AndroidManifest.xml:1:1-15:12
+INJECTED from C:\Users\John\Desktop\proyectos mobiles\gestor de tiempo\modules\usage-stats\android\src\main\AndroidManifest.xml:1:1-15:12
+	package
+		INJECTED from C:\Users\John\Desktop\proyectos mobiles\gestor de tiempo\modules\usage-stats\android\src\main\AndroidManifest.xml
+	xmlns:tools
+		ADDED from C:\Users\John\Desktop\proyectos mobiles\gestor de tiempo\modules\usage-stats\android\src\main\AndroidManifest.xml:2:3-49
+	xmlns:android
+		ADDED from C:\Users\John\Desktop\proyectos mobiles\gestor de tiempo\modules\usage-stats\android\src\main\AndroidManifest.xml:1:11-69
+uses-permission#android.permission.PACKAGE_USAGE_STATS
+ADDED from C:\Users\John\Desktop\proyectos mobiles\gestor de tiempo\modules\usage-stats\android\src\main\AndroidManifest.xml:4:3-6:43
+	tools:ignore
+		ADDED from C:\Users\John\Desktop\proyectos mobiles\gestor de tiempo\modules\usage-stats\android\src\main\AndroidManifest.xml:6:5-40
+	android:name
+		ADDED from C:\Users\John\Desktop\proyectos mobiles\gestor de tiempo\modules\usage-stats\android\src\main\AndroidManifest.xml:5:5-58
+queries
+ADDED from C:\Users\John\Desktop\proyectos mobiles\gestor de tiempo\modules\usage-stats\android\src\main\AndroidManifest.xml:9:3-14:13
+intent#action:name:android.intent.action.MAIN+category:name:android.intent.category.LAUNCHER
+ADDED from C:\Users\John\Desktop\proyectos mobiles\gestor de tiempo\modules\usage-stats\android\src\main\AndroidManifest.xml:10:5-13:14
+action#android.intent.action.MAIN
+ADDED from C:\Users\John\Desktop\proyectos mobiles\gestor de tiempo\modules\usage-stats\android\src\main\AndroidManifest.xml:11:7-59
+	android:name
+		ADDED from C:\Users\John\Desktop\proyectos mobiles\gestor de tiempo\modules\usage-stats\android\src\main\AndroidManifest.xml:11:15-56
+category#android.intent.category.LAUNCHER
+ADDED from C:\Users\John\Desktop\proyectos mobiles\gestor de tiempo\modules\usage-stats\android\src\main\AndroidManifest.xml:12:7-67
+	android:name
+		ADDED from C:\Users\John\Desktop\proyectos mobiles\gestor de tiempo\modules\usage-stats\android\src\main\AndroidManifest.xml:12:17-64
+uses-sdk
+INJECTED from C:\Users\John\Desktop\proyectos mobiles\gestor de tiempo\modules\usage-stats\android\src\main\AndroidManifest.xml reason: use-sdk injection requested
+INJECTED from C:\Users\John\Desktop\proyectos mobiles\gestor de tiempo\modules\usage-stats\android\src\main\AndroidManifest.xml
+INJECTED from C:\Users\John\Desktop\proyectos mobiles\gestor de tiempo\modules\usage-stats\android\src\main\AndroidManifest.xml
+	android:targetSdkVersion
+		INJECTED from C:\Users\John\Desktop\proyectos mobiles\gestor de tiempo\modules\usage-stats\android\src\main\AndroidManifest.xml
+	android:minSdkVersion
+		INJECTED from C:\Users\John\Desktop\proyectos mobiles\gestor de tiempo\modules\usage-stats\android\src\main\AndroidManifest.xml

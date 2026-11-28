@@ -1,8 +1,4 @@
-import { registerRootComponent } from 'expo';
+// Las tareas en segundo plano deben definirse en el ámbito global, antes de montar la app.
+import './src/services/background';
 
-import App from './App';
-
-// registerRootComponent calls AppRegistry.registerComponent('main', () => App);
-// It also ensures that whether you load the app in Expo Go or in a native build,
-// the environment is set up appropriately
-registerRootComponent(App);
+import 'expo-router/entry';
