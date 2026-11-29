@@ -67,6 +67,14 @@
         }
       ],
       "@react-native-community/datetimepicker",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "extraProguardRules": "-keep class * extends androidx.room.RoomDatabase { <init>(); }\n-keep class androidx.work.impl.WorkDatabase_Impl { *; }\n-keep class androidx.work.** { *; }\n-keep class androidx.room.** { *; }"
+          }
+        }
+      ],
       "./plugins/withShortCmakePath"
     ],
     "experiments": {

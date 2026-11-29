@@ -6,13 +6,14 @@ App Android (Expo SDK 58 + TypeScript) para gestionar tareas, eventos, dinero y 
 
 | Versión | Descarga |
 |---|---|
-| 0.1.0 (preview) | [⬇ Descargar APK](https://expo.dev/artifacts/eas/MV-U4pF4-A_60J4aCC4tq5QkawQL2NVZvQ-FuIcuuFs.apk) · [página de la build](https://expo.dev/accounts/harleys-team-21/projects/gestor-tiempo/builds/b83b60ff-cab9-43d4-8c51-1730f5a6c107) |
+| 0.1.0 (preview, corrige el cierre al abrir) | [⬇ Descargar APK](https://expo.dev/artifacts/eas/RTQ_0PcK0e26vYlt3md31FQS4NOPo6K9iJI7fkygbzo.apk) · [página de la build](https://expo.dev/accounts/harleys-team-21/projects/gestor-tiempo/builds/29b8541a-c38a-4674-9c79-743980b7cca1) |
 | Todas las builds | [expo.dev › harleys-team-21 › gestor-tiempo › Builds](https://expo.dev/accounts/harleys-team-21/projects/gestor-tiempo/builds) |
 
 **Instalar en Android:**
 1. Abre el enlace en el teléfono y pulsa **Install** (o escanea el QR de la página desde el PC).
 2. Descarga el `.apk` y ábrelo. Si Android lo pide, permite **instalar apps de origen desconocido** para el navegador.
-3. Al abrir la app por primera vez, acepta las notificaciones. Los demás permisos (alarmas exactas, calendario, datos de uso, ahorro de batería) están en **Ajustes** (icono ⚙ en Hoy).
+3. Si aparece **"Se bloqueó la app para proteger tu dispositivo"** (Google Play Protect), pulsa **"Instalar de todas formas"**. Sale porque el APK no viene de Google Play. Si no aparece esa opción, desactiva un momento *Play Store → tu perfil → Play Protect → ⚙ → Analizar apps con Play Protect*, instala y vuelve a activarlo.
+4. Al abrir la app por primera vez, acepta las notificaciones. Los demás permisos (alarmas exactas, calendario, datos de uso, ahorro de batería) están en **Ajustes** (icono ⚙ en Hoy).
 
 Este APK es independiente: no necesita el servidor de desarrollo ni el PC.
 
