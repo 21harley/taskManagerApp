@@ -1,12 +1,24 @@
 import React, { useMemo, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Alert, Linking, Platform, Pressable, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { Calendar, LocaleConfig } from 'react-native-calendars';
 import type { Item } from '@/db/types';
 import { listItemsInRange } from '@/db/repos/items';
-import { addDays, addMonths, dayKey, endOfDay, formatDate, formatMonth, formatShortDate, fromDayKey, startOfDay, startOfMonth, startOfWeek } from '@/lib/dates';
+import { getSettings, listQueue } from '@/db/repos/misc';
+import { addDays, addMonths, dayKey, endOfDay, formatDate, formatShortDate, formatTime, fromDayKey, startOfDay, startOfMonth, startOfWeek } from '@/lib/dates';
+import { emitChange } from '@/lib/events';
 import { useQuery } from '@/lib/useQuery';
-import { Body, Empty, Fab, IconButton, Screen, Segmented, SectionHeader, Title, styles } from '@/ui/components';
+import {
+  describeSync,
+  hasCalendarPermission,
+  listExternalEvents,
+  listWritableCalendars,
+  processQueue,
+  requestCalendarPermission,
+  sendAllToCalendar,
+  type ExternalEvent,
+} from '@/services/calendarSync';
+import { Body, Button, Card, Empty, Fab, IconButton, Screen, Segmented, SectionHeader, Title, styles } from '@/ui/components';
 import { ItemRow } from '@/ui/ItemRow';
 import { useCategories } from '@/ui/hooks';
 import { radius, space, useColors } from '@/ui/theme';
@@ -44,6 +56,68 @@ export default function CalendarioScreen() {
 
   const { data: items = [] } = useQuery(() => listItemsInRange(range.from, range.to), [range.from, range.to]);
 
+  // Estado de Google Calendar y eventos del teléfono (solo lectura).
+  const { data: google, reload: reloadGoogle } = useQuery(async () => {
+    const granted = await hasCalendarPermission();
+    if (!granted) return { granted, events: [] as ExternalEvent[], queue: 0, always: false, hasGoogle: false };
+    const [events, queue, settings, cals] = await Promise.all([
+      listExternalEvents(range.from, range.to).catch(() => [] as ExternalEvent[]),
+      listQueue(),
+      getSettings(),
+      listWritableCalendars(),
+    ]);
+    return { granted, events, queue: queue.length, always: settings.calendarBackup === 'always', hasGoogle: cals.some((x) => x.isGoogle) };
+  }, [range.from, range.to]);
+  const [syncing, setSyncing] = useState(false);
+  const events = google?.events ?? [];
+
+  const connect = async () => {
+    const ok = await requestCalendarPermission();
+    if (!ok) {
+      Alert.alert('Calendario', 'Permite el acceso al calendario en los ajustes del teléfono.', [
+        { text: 'Cancelar', style: 'cancel' },
+        { text: 'Abrir ajustes', onPress: () => Linking.openSettings() },
+      ]);
+      return;
+    }
+    await processQueue().catch(() => {});
+    emitChange();
+    reloadGoogle();
+  };
+
+  const syncNow = async () => {
+    setSyncing(true);
+    try {
+      const r = await processQueue();
+      Alert.alert('Google Calendar', `${describeSync(r)}\nLos eventos de Google se actualizan cuando el teléfono sincroniza la cuenta.`);
+    } finally {
+      setSyncing(false);
+      emitChange();
+    }
+  };
+
+  const sendAll = () =>
+    Alert.alert(
+      'Enviar tareas a Google Calendar',
+      'Se creará un evento por cada tarea o evento pendiente, y también por los nuevos. Por privacidad, el evento solo dice "Abrir app: tarea pendiente" con la hora.',
+      [
+        { text: 'Cancelar', style: 'cancel' },
+        {
+          text: 'Enviar',
+          onPress: async () => {
+            setSyncing(true);
+            try {
+              const r = await sendAllToCalendar();
+              Alert.alert('Google Calendar', `${r.queued} elemento(s) en la lista. ${describeSync(r)}`);
+            } finally {
+              setSyncing(false);
+              emitChange();
+            }
+          },
+        },
+      ]
+    );
+
   const byDay = useMemo(() => {
     const m = new Map<string, Item[]>();
     for (const i of items) {
@@ -53,15 +127,85 @@ export default function CalendarioScreen() {
     return m;
   }, [items]);
 
+  const eventsByDay = useMemo(() => {
+    const m = new Map<string, ExternalEvent[]>();
+    for (const e of events) {
+      // Un evento de varios días aparece en cada día que cubre.
+      let d = startOfDay(e.startAt);
+      const last = e.endAt > e.startAt ? e.endAt - 1 : e.startAt;
+      for (let n = 0; d.getTime() <= last && n < 62; n++) {
+        const k = dayKey(d);
+        m.set(k, [...(m.get(k) ?? []), e]);
+        d = addDays(d, 1);
+      }
+    }
+    return m;
+  }, [events]);
+
   const marked = useMemo(() => {
     const out: Record<string, object> = {};
-    byDay.forEach((list, k) => {
-      const pending = list.some((i) => i.status === 'pending');
-      out[k] = { marked: true, dotColor: pending ? c.primary : c.success };
+    const keys = new Set([...byDay.keys(), ...eventsByDay.keys()]);
+    keys.forEach((k) => {
+      const list = byDay.get(k) ?? [];
+      const color = list.length === 0 ? c.muted : list.some((i) => i.status === 'pending') ? c.primary : c.success;
+      out[k] = { marked: true, dotColor: color };
     });
     out[selected] = { ...(out[selected] ?? {}), selected: true, selectedColor: c.primary };
     return out;
-  }, [byDay, selected, c]);
+  }, [byDay, eventsByDay, selected, c]);
+
+  const openEvent = (e: ExternalEvent) => {
+    if (Platform.OS === 'android') Linking.openURL(`content://com.android.calendar/events/${e.id}`).catch(() => {});
+  };
+
+  const eventRow = (e: ExternalEvent) => (
+    <Pressable
+      key={`g-${e.id}-${e.startAt}`}
+      onPress={() => openEvent(e)}
+      style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, padding: space.md, borderRadius: radius.md, borderWidth: 1, borderColor: c.border, backgroundColor: c.card }}
+    >
+      <View style={{ width: 4, alignSelf: 'stretch', borderRadius: 2, backgroundColor: e.color ?? c.muted }} />
+      <View style={{ flex: 1 }}>
+        <Text style={{ color: c.text, fontSize: 15 }} numberOfLines={2}>{e.title}</Text>
+        <Text style={{ color: c.muted, fontSize: 12 }}>
+          {e.allDay ? 'Todo el día' : `${formatTime(e.startAt)} – ${formatTime(e.endAt)}`} · {e.calendar || 'Calendario'}
+        </Text>
+      </View>
+    </Pressable>
+  );
+
+  const dayContent = (k: string, emptyText?: string) => {
+    const list = byDay.get(k) ?? [];
+    const evs = eventsByDay.get(k) ?? [];
+    if (list.length === 0 && evs.length === 0) return emptyText ? <Empty icon="calendar-clear-outline" text={emptyText} /> : <Body muted>—</Body>;
+    return (
+      <>
+        {list.map((i) => row(i))}
+        {evs.map(eventRow)}
+      </>
+    );
+  };
+
+  const syncCard = !google ? null : !google.granted ? (
+    <Card>
+      <Body>Conecta Google Calendar para ver aquí tus eventos y respaldar tus tareas.</Body>
+      <Button small icon="logo-google" title="Conectar Google Calendar" onPress={connect} />
+    </Card>
+  ) : (
+    <Card>
+      <View style={[styles.row, { gap: space.sm }]}>
+        <Body style={{ flex: 1 }}>
+          {google.hasGoogle ? 'Google Calendar conectado' : 'Calendario conectado'}
+          {google.queue > 0 ? ` · ${google.queue} por enviar` : ''}
+        </Body>
+        <Button small variant="secondary" icon="sync" title={syncing ? 'Enviando…' : 'Sincronizar'} onPress={syncNow} disabled={syncing} />
+      </View>
+      {!google.hasGoogle && <Body muted style={{ fontSize: 12 }}>No hay una cuenta de Google en el teléfono. Agrégala en Ajustes del teléfono → Cuentas.</Body>}
+      {!google.always && (
+        <Button small variant="ghost" icon="cloud-upload-outline" title="Enviar mis tareas a Google Calendar" onPress={sendAll} disabled={syncing} />
+      )}
+    </Card>
+  );
 
   const shift = (n: number) => {
     const d = mode === 'week' ? addDays(sel, 7 * n) : addDays(sel, n);
@@ -89,6 +233,7 @@ export default function CalendarioScreen() {
             { value: 'day', label: 'Día' },
           ]}
         />
+        {syncCard}
 
         {mode === 'month' && (
           <>
@@ -112,11 +257,7 @@ export default function CalendarioScreen() {
               }}
             />
             <SectionHeader>{formatDate(sel)}</SectionHeader>
-            {(byDay.get(selected) ?? []).length === 0 ? (
-              <Empty icon="calendar-clear-outline" text="Nada agendado este día." />
-            ) : (
-              byDay.get(selected)!.map((i) => row(i))
-            )}
+            {dayContent(selected, 'Nada agendado este día.')}
           </>
         )}
 
@@ -138,21 +279,24 @@ export default function CalendarioScreen() {
         {mode === 'week' &&
           Array.from({ length: 7 }, (_, n) => addDays(startOfWeek(sel), n)).map((d) => {
             const k = dayKey(d);
-            const list = byDay.get(k) ?? [];
             return (
               <View key={k} style={{ gap: space.sm }}>
                 <SectionHeader right={<IconButton icon="add" label="Agregar" onPress={() => newAt(d)} />}>
                   {formatDate(d)}{k === dayKey(Date.now()) ? ' · hoy' : ''}
                 </SectionHeader>
-                {list.length === 0 ? <Body muted>—</Body> : list.map((i) => row(i))}
+                {dayContent(k)}
               </View>
             );
           })}
 
         {mode === 'day' && (
           <View style={{ gap: 2 }}>
+            {(eventsByDay.get(selected) ?? []).filter((e) => e.allDay || e.startAt < startOfDay(sel).getTime()).map(eventRow)}
             {Array.from({ length: 24 }, (_, h) => h).map((h) => {
               const list = items.filter((i) => new Date(i.startAt).getHours() === h);
+              const evs = (eventsByDay.get(selected) ?? []).filter(
+                (e) => !e.allDay && e.startAt >= startOfDay(sel).getTime() && new Date(e.startAt).getHours() === h
+              );
               const nowHour = dayKey(sel) === dayKey(Date.now()) && new Date().getHours() === h;
               return (
                 <View key={h} style={{ flexDirection: 'row', gap: space.sm, minHeight: 44 }}>
@@ -163,6 +307,7 @@ export default function CalendarioScreen() {
                   </Pressable>
                   <View style={{ flex: 1, gap: 4, borderTopWidth: 1, borderTopColor: nowHour ? c.primary : c.border, paddingTop: 4 }}>
                     {list.map((i) => row(i))}
+                    {evs.map(eventRow)}
                   </View>
                 </View>
               );

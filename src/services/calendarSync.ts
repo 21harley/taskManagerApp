@@ -117,6 +117,66 @@ async function deleteEvent(itemId: string) {
   await misc.deleteCalendarLink(itemId);
 }
 
+export type ExternalEvent = {
+  id: string;
+  title: string;
+  startAt: number;
+  endAt: number;
+  allDay: boolean;
+  color?: string;
+  calendar: string;
+};
+
+const BACKUP_PREFIX = '[GT-';
+
+/**
+ * Eventos de los calendarios del teléfono (Google, etc.) en el rango, solo lectura.
+ * Se excluyen los eventos de respaldo que crea esta app.
+ */
+export async function listExternalEvents(from: number, to: number): Promise<ExternalEvent[]> {
+  if (Platform.OS !== 'android' && Platform.OS !== 'ios') return [];
+  if (!(await hasCalendarPermission())) return [];
+  const cals = (await Calendar.getCalendars()).filter((c) => c.isVisible !== false);
+  if (cals.length === 0) return [];
+  const byId = new Map(cals.map((c) => [c.id, c]));
+  const events = await Calendar.listEvents(cals.map((c) => c.id), new Date(from), new Date(to));
+  return events
+    .filter((e) => !(e.title ?? '').startsWith(BACKUP_PREFIX))
+    .map((e) => {
+      const cal = byId.get(e.calendarId);
+      return {
+        id: e.id,
+        title: e.title || '(Sin título)',
+        startAt: new Date(e.startDate).getTime(),
+        endAt: new Date(e.endDate).getTime(),
+        allDay: !!e.allDay,
+        color: cal?.color,
+        calendar: cal?.title ?? '',
+      };
+    })
+    .sort((a, b) => a.startAt - b.startAt);
+}
+
+/**
+ * Activa el respaldo "Siempre" y envía a la lista temporal todas las tareas y eventos
+ * pendientes a futuro. Se procesa enseguida si hay internet.
+ */
+export async function sendAllToCalendar(): Promise<SyncResult & { queued: number }> {
+  await misc.setSetting('calendarBackup', 'always');
+  const pending = await itemsRepo.listPendingFuture(Date.now());
+  for (const item of pending) await misc.enqueue(item.id, 'upsert');
+  const r = await processQueue();
+  return { ...r, queued: pending.length };
+}
+
+export function describeSync(r: SyncResult): string {
+  if (r.skipped === 'offline') return 'Sin conexión. Se enviará al recuperar internet.';
+  if (r.skipped === 'noPermission') return 'Falta el permiso de calendario.';
+  if (r.skipped === 'noCalendar') return 'No hay un calendario de Google con escritura. Agrega tu cuenta en el teléfono.';
+  if (r.processed === 0 && r.failed === 0) return 'Todo está al día.';
+  return `Enviados: ${r.processed}.${r.failed ? ` Con error: ${r.failed}.` : ''}`;
+}
+
 let running: Promise<SyncResult> | null = null;
 
 export type SyncResult = { processed: number; failed: number; skipped?: 'offline' | 'noPermission' | 'noCalendar' };

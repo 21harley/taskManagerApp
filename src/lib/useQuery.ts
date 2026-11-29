@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { AppState } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import { onChange } from './events';
 
@@ -37,6 +38,13 @@ export function useQuery<T>(
   useEffect(reload, deps);
   useEffect(() => onChange(reload), [reload]);
   useFocusEffect(reload);
+  // Al volver de otra app (p. ej. ajustes de Android) se recargan permisos y datos.
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (s) => {
+      if (s === 'active') reload();
+    });
+    return () => sub.remove();
+  }, [reload]);
 
   return { data, error, reload };
 }

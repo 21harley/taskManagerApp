@@ -146,6 +146,9 @@ export default function ControlScreen() {
         <Card>
           <Body>Para unir tus tareas con el tiempo de uso del teléfono, permite el “Acceso a datos de uso”.</Body>
           <Body muted style={{ fontSize: 13 }}>
+            En la lista busca “Gestor de Tiempo” (no Bienestar digital), entra y activa “Permitir acceso de uso”. Al volver, esta sección se actualiza sola.
+          </Body>
+          <Body muted style={{ fontSize: 13 }}>
             Bienestar digital y Family Link no ofrecen una API a otras apps. Se usan los mismos datos del sistema, así que las cifras pueden diferir un poco.
           </Body>
           <Button title="Abrir ajustes de acceso" icon="open-outline" onPress={openUsageSettings} />

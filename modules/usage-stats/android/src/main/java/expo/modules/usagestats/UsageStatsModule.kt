@@ -3,8 +3,10 @@ package expo.modules.usagestats
 import android.app.AppOpsManager
 import android.app.usage.UsageEvents
 import android.app.usage.UsageStatsManager
+import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Process
@@ -32,10 +34,19 @@ class UsageStatsModule : Module() {
     }
 
     Function("openUsageSettings") {
-      val intent = Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS).apply {
+      // Android 10+ abre directamente el interruptor de esta app; si el fabricante
+      // no lo admite, se abre la lista general.
+      val direct = Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS).apply {
+        data = Uri.fromParts("package", context.packageName, null)
         addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
       }
-      context.startActivity(intent)
+      try {
+        context.startActivity(direct)
+      } catch (e: ActivityNotFoundException) {
+        context.startActivity(
+          Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        )
+      }
     }
 
     // Devuelve [{ packageName, appName, totalMs }] para el rango [startMs, endMs].
@@ -65,7 +76,14 @@ class UsageStatsModule : Module() {
       @Suppress("DEPRECATION")
       appOps.checkOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS, Process.myUid(), context.packageName)
     }
-    return mode == AppOpsManager.MODE_ALLOWED
+    return when (mode) {
+      AppOpsManager.MODE_ALLOWED -> true
+      // Algunos fabricantes dejan el modo por defecto y conceden el permiso aparte.
+      AppOpsManager.MODE_DEFAULT ->
+        context.checkCallingOrSelfPermission(android.Manifest.permission.PACKAGE_USAGE_STATS) ==
+          PackageManager.PERMISSION_GRANTED
+      else -> false
+    }
   }
 
   private fun computeForeground(startMs: Long, endMs: Long): Map<String, Long> {
